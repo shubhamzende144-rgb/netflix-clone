@@ -1,0 +1,19 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "name": "Shubham",
+            "avatar": "https://upload.wikimedia.org/wikipedia/commons/0/0b/Netflix-avatar.png"
+        },
+        {
+            "id": 2,
+            "name": "Kids",
+            "avatar": "https://i.pinimg.com/originals/fb/8e/8a/fb8e8a96fca2f049334f312086a6e2f6.png"
+        },
+        {
+            "id": 3,
+            "name": "Guest",
+            "avatar": "https://i.pinimg.com/originals/61/54/76/61547625e01d8daf941aae3ffb37f653.png"
+        }
+    ]
+}
