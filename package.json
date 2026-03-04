@@ -1,0 +1,19 @@
+{
+  "name": "netflix-clone",
+  "version": "1.0.0",
+  "description": "Netflix Clone - Movie streaming application",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler publish",
+    "build": "npm run",
+    "type": "module"
+  },
+  "keywords": ["netflix", "movies", "streaming", "cloudflare", "workers"],
+  "author": "Shubham Zende",
+  "license": "MIT",
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  },
+  "dependencies": {}
+}
