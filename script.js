@@ -1,112 +1,40 @@
-// 🔥 Firebase Configuration
-const firebaseConfig = {
-    apiKey: "AIzaSyDSkLxJhrIb3U1wtGYGwD4EehRg3zRy5Tk",
-    authDomain: "netflix-clone-2ea1e.firebaseapp.com",
-    projectId: "netflix-clone-2ea1e",
-    storageBucket: "netflix-clone-2ea1e.firebasestorage.app",
-    messagingSenderId: "165935146302",
-    appId: "1:165935146302:web:4040fd6a25a82c151c786f",
-    measurementId: "G-H66VSWHHV5"
-};
-
+// Netflix Clone Configuration
 const API_KEY = "3dd58095a39e7afdcf4be3e95959199a"; 
 const base_url = "https://image.tmdb.org/t/p/original/";
 let currentUser = null;
 let currentUserData = null;
 
-// Wait for Firebase to load, then initialize
+// Initialize app on page load
 document.addEventListener('DOMContentLoaded', function() {
-    // Check if Firebase is loaded
-    if (typeof firebase !== 'undefined') {
-        initializeFirebase();
-    } else {
-        // Wait for Firebase to load
-        setTimeout(initializeFirebase, 500);
-    }
+    initializeApp();
 });
 
-function initializeFirebase() {
-    try {
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        
-        console.log("✅ Firebase initialized successfully");
-        
-        // Setup auth listener
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                console.log("✅ User is logged in:", user.email);
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('splash-screen').classList.add('hidden');
-                document.getElementById('profile-screen').classList.remove('hidden');
-                
-                // Load user data
-                loadUserFromFirestore(user.uid);
-                
-                loadApp();
-                showSplashScreen();
-            } else {
-                console.log("❌ User is logged out");
-                document.getElementById('login-screen').style.display = 'flex';
-                document.getElementById('splash-screen').classList.add('hidden');
-                document.getElementById('profile-screen').classList.add('hidden');
-                document.getElementById('home-screen').classList.add('hidden');
-            }
-        });
-    } catch (error) {
-        console.error("Firebase initialization error:", error);
+function initializeApp() {
+    // Skip login and profile screens, go directly to home
+    console.log("✅ App initialized - No authentication required");
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('splash-screen').classList.add('hidden');
+    document.getElementById('profile-screen').classList.add('hidden');
+    document.getElementById('home-screen').style.display = 'block';
+    
+    // Load saved user profile or create default
+    const savedProfile = localStorage.getItem('userProfile');
+    if (savedProfile) {
+        currentUser = JSON.parse(savedProfile);
+    } else {
+        currentUser = { name: 'User', avatar: 'https://upload.wikimedia.org/wikipedia/commons/a/a7/Camponotus_flavomarginatus_ant.jpg' };
     }
-}
-
-// Make auth and db globally accessible
-let auth = null;
-let db = null;
-
-// Update these after Firebase loads
-setTimeout(() => {
-    auth = firebase.auth();
-    db = firebase.firestore();
-}, 1000);
-
-// 🟢 Google Sign-In Function
-async function signInWithGoogle() {
-    try {
-        if (!firebase) {
-            alert("Firebase is still loading. Please wait and try again.");
-            return;
-        }
-        
-        const provider = new firebase.auth.GoogleAuthProvider();
-        const result = await firebase.auth().signInWithPopup(provider);
-        const user = result.user;
-        
-        console.log("✅ User signed in:", user.email);
-        
-        // Save user to Firestore
-        await saveUserToFirestore(user);
-        
-        // Hide login, show splash
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('splash-screen').classList.remove('hidden');
-        
-        // Load the app
-        loadApp();
-        showSplashScreen();
-        
-    } catch (error) {
-        console.error("❌ Google Sign-In Error:", error);
-        alert("Sign-in failed: " + error.message);
-    }
+    
+    // Update UI with user
+    document.getElementById('current-user-avatar').src = currentUser.avatar;
+    document.getElementById('dropdown-avatar').src = currentUser.avatar;
+    document.getElementById('dropdown-username').innerText = currentUser.name;
+    
+    // Load the app
+    loadApp();
 }
 function showSplashScreen() {
-    setTimeout(() => {
-        const splashScreen = document.getElementById('splash-screen');
-        if (splashScreen) {
-            splashScreen.style.display = 'none';
-        }
-    }, 3500); // 3.5 seconds
+    // Splash screen not used when authentication is disabled
 }
 
 // Banner Slider Variables
@@ -276,71 +204,27 @@ function toggleProfileMenu() {
     dropdown.classList.toggle('hidden');
 }
 
-// 🟢 Sign Out Function - Return to Login Screen
+// 🟢 Sign Out Function - Just close the dropdown
 function signOut() {
-    currentUser = null;
+    console.log("Closing profile menu...");
     document.getElementById('profile-dropdown').classList.add('hidden');
-    document.getElementById('home-screen').style.display = 'none';
-    document.getElementById('profile-screen').classList.add('hidden');
-    
-    // Sign out from Firebase
-    firebase.auth().signOut().then(() => {
-        console.log("✅ User signed out from Firebase");
-        document.getElementById('login-screen').style.display = 'flex';
-    }).catch((error) => {
-        console.error("Sign-out error:", error);
-    });
+    // Keep the app running, just close the menu
 }
 
-// ========== FIRESTORE FUNCTIONS (Firebase 8.x syntax) ==========
+// ========== LOCAL STORAGE FUNCTIONS (No Firebase needed) ==========
 
-// 🟢 Save User Data to Firestore
-async function saveUserToFirestore(user) {
-    try {
-        await firebase.firestore().collection("users").doc(user.uid).set({
-            uid: user.uid,
-            email: user.email,
-            displayName: user.displayName || "User",
-            photoURL: user.photoURL || "",
-            myList: [],
-            watchHistory: [],
-            createdAt: new Date(),
-            lastLogin: new Date()
-        }, { merge: true });
-        console.log("✅ User saved to Firestore");
-    } catch (error) {
-        console.error("Error saving user:", error);
-    }
-}
-
-// 🟢 Load User Data from Firestore
-async function loadUserFromFirestore(userId) {
-    try {
-        const userDoc = await firebase.firestore().collection("users").doc(userId).get();
-        if (userDoc.exists) {
-            currentUserData = userDoc.data();
-            console.log("✅ User data loaded:", currentUserData);
-            loadMyList();
-        } else {
-            console.log("User document doesn't exist, creating...");
-            await saveUserToFirestore(firebase.auth().currentUser);
-        }
-    } catch (error) {
-        console.error("Error loading user:", error);
-    }
-}
-
-// ========== MY LIST FUNCTIONS ==========
+// ========== MY LIST FUNCTIONS (Using Local Storage) ==========
 
 // 🟢 Add Movie to My List
 async function addToMyList(movieId) {
-    if (!firebase.auth().currentUser) return;
     try {
-        await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).update({
-            myList: firebase.firestore.FieldValue.arrayUnion(movieId)
-        });
-        console.log("✅ Movie added to My List");
-        loadMyList();
+        let myList = JSON.parse(localStorage.getItem('myList')) || [];
+        if (!myList.includes(movieId)) {
+            myList.push(movieId);
+            localStorage.setItem('myList', JSON.stringify(myList));
+            console.log("✅ Movie added to My List");
+            loadMyList();
+        }
     } catch (error) {
         console.error("Error adding to My List:", error);
     }
@@ -348,11 +232,10 @@ async function addToMyList(movieId) {
 
 // 🟢 Remove Movie from My List
 async function removeFromMyList(movieId) {
-    if (!firebase.auth().currentUser) return;
     try {
-        await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).update({
-            myList: firebase.firestore.FieldValue.arrayRemove(movieId)
-        });
+        let myList = JSON.parse(localStorage.getItem('myList')) || [];
+        myList = myList.filter(id => id !== movieId);
+        localStorage.setItem('myList', JSON.stringify(myList));
         console.log("✅ Movie removed from My List");
         loadMyList();
     } catch (error) {
@@ -362,12 +245,15 @@ async function removeFromMyList(movieId) {
 
 // 🟢 Load and Display My List
 async function loadMyList() {
-    if (!firebase.auth().currentUser) return;
     try {
-        const userDoc = await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).get();
-        const myListIds = userDoc.data().myList || [];
+        const myListIds = JSON.parse(localStorage.getItem('myList')) || [];
         const myListDiv = document.getElementById('row-mylist');
         myListDiv.innerHTML = '';
+        
+        if (myListIds.length === 0) {
+            myListDiv.innerHTML = '<p style="color: #808080;">No movies added to your list yet</p>';
+            return;
+        }
         
         for (let movieId of myListIds) {
             const response = await fetch(`https://api.themoviedb.org/3/movie/${movieId}?api_key=${API_KEY}`);
@@ -386,11 +272,10 @@ async function loadMyList() {
     }
 }
 
-// ========== WATCH HISTORY FUNCTIONS ==========
+// ========== WATCH HISTORY FUNCTIONS (Using Local Storage) ==========
 
 // 🟢 Save Movie to Watch History
 async function saveWatchHistory(movieId, movieTitle) {
-    if (!firebase.auth().currentUser) return;
     try {
         const watchEntry = {
             movieId: movieId,
@@ -398,9 +283,9 @@ async function saveWatchHistory(movieId, movieTitle) {
             watchedAt: new Date().toISOString()
         };
         
-        await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).update({
-            watchHistory: firebase.firestore.FieldValue.arrayUnion(watchEntry)
-        });
+        let watchHistory = JSON.parse(localStorage.getItem('watchHistory')) || [];
+        watchHistory.push(watchEntry);
+        localStorage.setItem('watchHistory', JSON.stringify(watchHistory));
         console.log("✅ Watch history saved");
     } catch (error) {
         console.error("Error saving watch history:", error);
@@ -409,10 +294,8 @@ async function saveWatchHistory(movieId, movieTitle) {
 
 // 🟢 Load and Display Watch History
 async function loadWatchHistory() {
-    if (!firebase.auth().currentUser) return;
     try {
-        const userDoc = await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).get();
-        const watchHistory = userDoc.data().watchHistory || [];
+        const watchHistory = JSON.parse(localStorage.getItem('watchHistory')) || [];
         const historyList = document.getElementById('watch-history-list');
         historyList.innerHTML = '';
         
@@ -506,10 +389,8 @@ function displayFilterResults(movies) {
 // 🟢 Open Profile Edit Modal
 function openProfileModal() {
     document.getElementById('profile-modal').classList.remove('hidden');
-    if (currentUserData) {
-        document.getElementById('edit-name').value = currentUserData.displayName || '';
-        document.getElementById('edit-avatar').value = currentUserData.photoURL || '';
-    }
+    document.getElementById('edit-name').value = currentUser.name || '';
+    document.getElementById('edit-avatar').value = currentUser.avatar || '';
 }
 
 // 🟢 Close Profile Edit Modal
@@ -517,23 +398,20 @@ function closeProfileModal() {
     document.getElementById('profile-modal').classList.add('hidden');
 }
 
-// 🟢 Save Profile Changes
+// 🟢 Save Profile Changes (Local Storage)
 async function saveProfileChanges() {
-    if (!firebase.auth().currentUser) return;
-    
     const newName = document.getElementById('edit-name').value;
     const newAvatar = document.getElementById('edit-avatar').value;
     
     try {
-        // Update Firestore
-        await firebase.firestore().collection("users").doc(firebase.auth().currentUser.uid).update({
-            displayName: newName,
-            photoURL: newAvatar
-        });
+        // Update in memory
+        currentUser.name = newName;
+        currentUser.avatar = newAvatar;
+        
+        // Save to local storage
+        localStorage.setItem('userProfile', JSON.stringify(currentUser));
         
         // Update UI
-        currentUserData.displayName = newName;
-        currentUserData.photoURL = newAvatar;
         document.getElementById('current-user-avatar').src = newAvatar;
         document.getElementById('dropdown-username').innerText = newName;
         document.getElementById('dropdown-avatar').src = newAvatar;
