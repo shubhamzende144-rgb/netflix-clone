@@ -89,11 +89,11 @@ function initializeFirebase() {
     }
 }
 
-// 🟢 Google Sign-In Function (with Redirect & Popup fallback)
+// 🟢 Google Sign-In Function
 async function signInWithGoogle() {
     try {
         if (typeof firebase === 'undefined' || !firebase.auth) {
-            alert("Firebase is still loading. Please wait and try again.");
+            alert("Firebase is still loading. Please wait 2 seconds and try again.");
             return;
         }
         if (!firebase.apps || firebase.apps.length === 0) {
@@ -101,26 +101,26 @@ async function signInWithGoogle() {
         }
         
         const provider = new firebase.auth.GoogleAuthProvider();
-        provider.addScope('email');
-        provider.addScope('profile');
+        provider.setCustomParameters({
+            prompt: 'select_account'
+        });
 
-        try {
-            const result = await firebase.auth().signInWithPopup(provider);
-            const user = result.user;
-            console.log("✅ Google Sign-In Successful:", user.email);
-            await saveUserToFirestore(user);
-        } catch (popupError) {
-            console.warn("Popup auth attempt, trying redirect:", popupError);
-            if (popupError.code === 'auth/popup-blocked' || popupError.code === 'auth/cancelled-popup-request') {
-                await firebase.auth().signInWithRedirect(provider);
-            } else {
-                throw popupError;
-            }
-        }
+        console.log("🔑 Opening Google Sign-In popup...");
+        const result = await firebase.auth().signInWithPopup(provider);
+        const user = result.user;
+        
+        console.log("✅ Google Sign-In Successful:", user.email, user.displayName);
+        await saveUserToFirestore(user);
+        
     } catch (error) {
-        console.error("❌ Google Sign-In Error:", error);
-        if (error && error.code !== 'auth/popup-closed-by-user') {
-            alert("Sign-in error: " + (error.message || error));
+        console.error("❌ Google Sign-In Error details:", error);
+        
+        if (error.code === 'auth/operation-not-allowed') {
+            alert("Google Sign-In is disabled in your Firebase Console!\n\nTo enable it:\n1. Go to console.firebase.google.com\n2. Open 'netflix-clone-2ea1e' -> Authentication -> Sign-in method\n3. Click 'Google', select Support Email, and click Save.");
+        } else if (error.code === 'auth/unauthorized-domain') {
+            alert("This domain is not authorized in Firebase!\n\nTo authorize it:\n1. Go to console.firebase.google.com -> Authentication -> Settings\n2. Scroll to 'Authorized domains' and click 'Add domain'\n3. Add current URL domain.");
+        } else if (error.code !== 'auth/popup-closed-by-user') {
+            alert("Google Sign-in error (" + (error.code || 'error') + "): " + (error.message || error));
         }
     }
 }
