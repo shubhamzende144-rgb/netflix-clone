@@ -11,64 +11,60 @@ const firebaseConfig = {
 
 const API_KEY = "3dd58095a39e7afdcf4be3e95959199a"; 
 const base_url = "https://image.tmdb.org/t/p/original/";
-let currentUser = null;
-let currentUserData = null;
+// Global Firebase handles
+let auth = null;
+let db = null;
 
 // Wait for Firebase to load, then initialize
 document.addEventListener('DOMContentLoaded', function() {
-    // Check if Firebase is loaded
     if (typeof firebase !== 'undefined') {
         initializeFirebase();
     } else {
-        // Wait for Firebase to load
         setTimeout(initializeFirebase, 500);
     }
 });
 
 function initializeFirebase() {
     try {
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
-        
-        console.log("✅ Firebase initialized successfully");
-        
-        // Setup auth listener
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                console.log("✅ User is logged in:", user.email);
-                document.getElementById('login-screen').style.display = 'none';
-                document.getElementById('splash-screen').classList.add('hidden');
-                document.getElementById('profile-screen').classList.remove('hidden');
-                
-                // Load user data
-                loadUserFromFirestore(user.uid);
-                
-                loadApp();
-                showSplashScreen();
-            } else {
-                console.log("❌ User is logged out");
-                document.getElementById('login-screen').style.display = 'flex';
-                document.getElementById('splash-screen').classList.add('hidden');
-                document.getElementById('profile-screen').classList.add('hidden');
-                document.getElementById('home-screen').classList.add('hidden');
+        if (typeof firebase !== 'undefined') {
+            if (!firebase.apps || firebase.apps.length === 0) {
+                firebase.initializeApp(firebaseConfig);
             }
-        });
+            auth = firebase.auth();
+            db = firebase.firestore();
+            
+            console.log("✅ Firebase initialized successfully");
+            
+            // Setup auth listener
+            auth.onAuthStateChanged((user) => {
+                const loginScreen = document.getElementById('login-screen');
+                const splashScreen = document.getElementById('splash-screen');
+                const profileScreen = document.getElementById('profile-screen');
+                const homeScreen = document.getElementById('home-screen');
+
+                if (user) {
+                    console.log("✅ User is logged in:", user.email);
+                    if (loginScreen) loginScreen.style.display = 'none';
+                    if (splashScreen) splashScreen.classList.add('hidden');
+                    if (profileScreen) profileScreen.classList.remove('hidden');
+                    
+                    // Load user data
+                    loadUserFromFirestore(user.uid);
+                    loadApp();
+                    showSplashScreen();
+                } else {
+                    console.log("❌ User is logged out");
+                    if (loginScreen) loginScreen.style.display = 'flex';
+                    if (splashScreen) splashScreen.classList.add('hidden');
+                    if (profileScreen) profileScreen.classList.add('hidden');
+                    if (homeScreen) homeScreen.classList.add('hidden');
+                }
+            });
+        }
     } catch (error) {
         console.error("Firebase initialization error:", error);
     }
 }
-
-// Make auth and db globally accessible
-let auth = null;
-let db = null;
-
-// Update these after Firebase loads
-setTimeout(() => {
-    auth = firebase.auth();
-    db = firebase.firestore();
-}, 1000);
 
 // 🟢 Google Sign-In Function
 async function signInWithGoogle() {
