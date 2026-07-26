@@ -96,6 +96,8 @@ async function signInWithGoogle() {
         alert("Sign-in failed: " + error.message);
     }
 }
+window.signInWithGoogle = signInWithGoogle;
+
 function showSplashScreen() {
     setTimeout(() => {
         const splashScreen = document.getElementById('splash-screen');
