@@ -45,19 +45,42 @@ function initializeFirebase() {
                 if (user) {
                     console.log("✅ User is logged in:", user.email);
                     if (loginScreen) loginScreen.style.display = 'none';
-                    if (splashScreen) splashScreen.classList.add('hidden');
-                    if (profileScreen) profileScreen.classList.remove('hidden');
+                    if (profileScreen) profileScreen.classList.add('hidden');
                     
-                    // Load user data
+                    // Play Netflix Splash Intro animation
+                    if (splashScreen) {
+                        splashScreen.classList.remove('hidden');
+                        splashScreen.style.display = 'flex';
+                    }
+
                     loadUserFromFirestore(user.uid);
                     loadApp();
-                    showSplashScreen();
+
+                    setTimeout(() => {
+                        if (splashScreen) {
+                            splashScreen.classList.add('hidden');
+                            splashScreen.style.display = 'none';
+                        }
+                        if (profileScreen) {
+                            profileScreen.classList.remove('hidden');
+                            profileScreen.style.display = 'flex';
+                        }
+                    }, 2500);
                 } else {
                     console.log("❌ User is logged out");
                     if (loginScreen) loginScreen.style.display = 'flex';
-                    if (splashScreen) splashScreen.classList.add('hidden');
-                    if (profileScreen) profileScreen.classList.add('hidden');
-                    if (homeScreen) homeScreen.classList.add('hidden');
+                    if (splashScreen) {
+                        splashScreen.classList.add('hidden');
+                        splashScreen.style.display = 'none';
+                    }
+                    if (profileScreen) {
+                        profileScreen.classList.add('hidden');
+                        profileScreen.style.display = 'none';
+                    }
+                    if (homeScreen) {
+                        homeScreen.classList.add('hidden');
+                        homeScreen.style.display = 'none';
+                    }
                 }
             });
         }
@@ -69,43 +92,29 @@ function initializeFirebase() {
 // 🟢 Google Sign-In Function
 async function signInWithGoogle() {
     try {
-        if (!firebase) {
+        if (typeof firebase === 'undefined' || !firebase.auth) {
             alert("Firebase is still loading. Please wait and try again.");
             return;
+        }
+        if (!firebase.apps || firebase.apps.length === 0) {
+            firebase.initializeApp(firebaseConfig);
         }
         
         const provider = new firebase.auth.GoogleAuthProvider();
         const result = await firebase.auth().signInWithPopup(provider);
         const user = result.user;
         
-        console.log("✅ User signed in:", user.email);
-        
-        // Save user to Firestore
+        console.log("✅ Google Sign-In Successful:", user.email);
         await saveUserToFirestore(user);
-        
-        // Hide login, show splash
-        document.getElementById('login-screen').style.display = 'none';
-        document.getElementById('splash-screen').classList.remove('hidden');
-        
-        // Load the app
-        loadApp();
-        showSplashScreen();
         
     } catch (error) {
         console.error("❌ Google Sign-In Error:", error);
-        alert("Sign-in failed: " + error.message);
+        if (error && error.code !== 'auth/popup-closed-by-user') {
+            alert("Sign-in failed: " + (error.message || error));
+        }
     }
 }
 window.signInWithGoogle = signInWithGoogle;
-
-function showSplashScreen() {
-    setTimeout(() => {
-        const splashScreen = document.getElementById('splash-screen');
-        if (splashScreen) {
-            splashScreen.style.display = 'none';
-        }
-    }, 3500); // 3.5 seconds
-}
 
 // Banner Slider Variables
 let bannerMovies = [];
