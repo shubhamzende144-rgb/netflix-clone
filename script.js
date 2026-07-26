@@ -89,7 +89,7 @@ function initializeFirebase() {
     }
 }
 
-// 🟢 Google Sign-In Function
+// 🟢 Google Sign-In Function (with Redirect & Popup fallback)
 async function signInWithGoogle() {
     try {
         if (typeof firebase === 'undefined' || !firebase.auth) {
@@ -101,20 +101,58 @@ async function signInWithGoogle() {
         }
         
         const provider = new firebase.auth.GoogleAuthProvider();
-        const result = await firebase.auth().signInWithPopup(provider);
-        const user = result.user;
-        
-        console.log("✅ Google Sign-In Successful:", user.email);
-        await saveUserToFirestore(user);
-        
+        provider.addScope('email');
+        provider.addScope('profile');
+
+        try {
+            const result = await firebase.auth().signInWithPopup(provider);
+            const user = result.user;
+            console.log("✅ Google Sign-In Successful:", user.email);
+            await saveUserToFirestore(user);
+        } catch (popupError) {
+            console.warn("Popup auth attempt, trying redirect:", popupError);
+            if (popupError.code === 'auth/popup-blocked' || popupError.code === 'auth/cancelled-popup-request') {
+                await firebase.auth().signInWithRedirect(provider);
+            } else {
+                throw popupError;
+            }
+        }
     } catch (error) {
         console.error("❌ Google Sign-In Error:", error);
         if (error && error.code !== 'auth/popup-closed-by-user') {
-            alert("Sign-in failed: " + (error.message || error));
+            alert("Sign-in error: " + (error.message || error));
         }
     }
 }
 window.signInWithGoogle = signInWithGoogle;
+
+// 🟢 Instant Guest Demo Sign-In Fallback
+function signInAsGuest() {
+    console.log("✅ Instant Guest Sign-In triggered");
+    const loginScreen = document.getElementById('login-screen');
+    const splashScreen = document.getElementById('splash-screen');
+    const profileScreen = document.getElementById('profile-screen');
+    
+    if (loginScreen) loginScreen.style.display = 'none';
+    if (splashScreen) {
+        splashScreen.classList.remove('hidden');
+        splashScreen.style.display = 'flex';
+    }
+
+    loadApp();
+
+    setTimeout(() => {
+        if (splashScreen) {
+            splashScreen.classList.add('hidden');
+            splashScreen.style.display = 'none';
+        }
+        if (profileScreen) {
+            profileScreen.classList.remove('hidden');
+            profileScreen.style.display = 'flex';
+        }
+    }, 2000);
+}
+window.signInAsGuest = signInAsGuest;
 
 // Banner Slider Variables
 let bannerMovies = [];
