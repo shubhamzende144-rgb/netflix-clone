@@ -1,17 +1,15 @@
-# Use official lightweight Nginx image
-FROM nginx:alpine
+FROM node:20-alpine
 
-# Set working directory to nginx asset directory
-WORKDIR /usr/share/nginx/html
+WORKDIR /app
 
-# Remove default nginx static assets
-RUN rm -rf ./*
+COPY package*.json ./
 
-# Copy project files to Nginx web root
-COPY index.html style.css script.js screenshot-protection.js data.json ./
+RUN npm ci
 
-# Expose HTTP port
-EXPOSE 80
+COPY . .
 
-# Run Nginx in foreground
-CMD ["nginx", "-g", "daemon off;"]
+RUN npm run build
+
+EXPOSE 3000
+
+CMD ["npm", "start"]
