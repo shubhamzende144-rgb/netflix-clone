@@ -5,9 +5,9 @@
   "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "start": "wrangler dev",
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "start": "wrangler pages dev . --ip 127.0.0.1",
+    "dev": "wrangler pages dev . --ip 127.0.0.1",
+    "deploy": "wrangler pages deploy .",
     "build": "echo 'Build complete'"
   },
   "keywords": ["netflix", "movies", "streaming", "cloudflare", "workers"],
