@@ -14,6 +14,8 @@ const base_url = "https://image.tmdb.org/t/p/original/";
 // Global Firebase handles
 let auth = null;
 let db = null;
+let currentUser = null;
+let currentUserData = null;
 
 // Wait for Firebase to load, then initialize
 document.addEventListener('DOMContentLoaded', function() {
@@ -43,7 +45,7 @@ function initializeFirebase() {
                 const homeScreen = document.getElementById('home-screen');
 
                 if (user) {
-                    console.log("✅ User is logged in:", user.email);
+                    console.log("User signed in");
                     if (loginScreen) loginScreen.style.display = 'none';
                     if (profileScreen) profileScreen.classList.add('hidden');
                     
@@ -109,7 +111,7 @@ async function signInWithGoogle() {
         const result = await firebase.auth().signInWithPopup(provider);
         const user = result.user;
         
-        console.log("✅ Google Sign-In Successful:", user.email, user.displayName);
+        console.log("Google Sign-In Successful");
         await saveUserToFirestore(user);
         
     } catch (error) {
@@ -312,7 +314,7 @@ function selectProfile(user) {
     document.getElementById('dropdown-username').innerText = user.name;
     
     // Load user data from Firestore
-    loadUserFromFirestore(auth.currentUser.uid);
+    if (auth && auth.currentUser) loadUserFromFirestore(auth.currentUser.uid);
 }
 
 // 🟢 Toggle Profile Dropdown Menu
@@ -624,102 +626,5 @@ document.addEventListener('DOMContentLoaded', function() {
         genreFilter.addEventListener('change', (e) => {
             filterByGenre(e.target.value);
         });
-    }
-});
-// --- Basic Security: Disable Right-Click and Shortcuts ---
-
-// 1. Disable Right-Click (Context Menu)
-document.addEventListener('contextmenu', (event) => {
-    event.preventDefault();
-    alert("Content is protected! Right-click is disabled.");
-});
-
-// 2. Disable Keyboard Shortcuts (PrintScreen, F12, Ctrl+U, etc.)
-document.addEventListener('keydown', (event) => {
-    // Prevent F12 (Developer Tools)
-    if (event.key === 'F12') {
-        event.preventDefault();
-        return;
-    }
-
-    // Prevent Ctrl + Shift + I (Developer Tools)
-    if (event.ctrlKey && event.shiftKey && event.key === 'I') {
-        event.preventDefault();
-        return;
-    }
-
-    // Prevent Ctrl + U (View Source Code)
-    if (event.ctrlKey && event.key === 'u') {
-        event.preventDefault();
-        return;
-    }
-
-    // Attempt to interfere with Print Screen (Screenshots)
-    if (event.key === 'PrintScreen') {
-        // Clear the clipboard so they can't paste the screenshot
-        navigator.clipboard.writeText(''); 
-        alert("Screenshots are not allowed!");
-        
-        // Optional: Flicker the screen to ruin the screenshot
-        document.body.style.visibility = 'hidden';
-        setTimeout(() => {
-             document.body.style.visibility = 'visible';
-        }, 1000);
-    }
-});
-// ============================================
-// 🔒 PRIVACY & SECURITY FEATURE BLOCK
-// ============================================
-
-// 1️⃣ Disable Developer Tools & Screenshot Shortcuts
-document.addEventListener('keydown', (event) => {
-    // Block F12 (Developer Tools)
-    if (event.key === 'F12') {
-        event.preventDefault();
-        return false;
-    }
-    
-    // Block Ctrl+Shift+I (Developer Tools)
-    if (event.ctrlKey && event.shiftKey && event.key === 'I') {
-        event.preventDefault();
-        return false;
-    }
-    
-    // Block Ctrl+U (View Source)
-    if (event.ctrlKey && event.key === 'u') {
-        event.preventDefault();
-        return false;
-    }
-    
-    // Block PrintScreen
-    if (event.key === 'PrintScreen') {
-        event.preventDefault();
-        return false;
-    }
-});
-
-// 2️⃣ Handle PrintScreen - Clear Clipboard & Hide Content
-document.addEventListener('keyup', (event) => {
-    if (event.key === 'PrintScreen') {
-        // Clear clipboard
-        navigator.clipboard.writeText('').catch(() => {});
-        
-        // Temporarily hide page content
-        document.body.style.opacity = '0';
-        document.body.style.pointerEvents = 'none';
-        
-        setTimeout(() => {
-            document.body.style.opacity = '1';
-            document.body.style.pointerEvents = 'auto';
-        }, 500);
-    }
-});
-
-// 3️⃣ Detect Tab Switch & Change Document Title
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        document.title = "Don't Record!";
-    } else {
-        document.title = "Netflix Clone";
     }
 });
