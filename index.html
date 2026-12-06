@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Netflix Clone</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-weight='bold' fill='%23e50914'>N</text></svg>">
+    <title>StreamFlix — Educational Movie Demo</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90' font-weight='bold' fill='%23e50914'>S</text></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,8 +14,8 @@
         <div class="login-bg"></div>
         <div class="login-container">
             <div class="login-box">
-                <img class="login-logo" src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo">
-                <h2>Sign In</h2>
+                <span class="login-logo" style="color:#e50914;font-weight:bold;font-size:28px">StreamFlix</span>
+                <h2>StreamFlix Demo</h2><p>Independent educational project. Not affiliated with Netflix. Browse movie trailers as a guest; Google sign-in is optional.</p>
                 <button class="google-signin-btn" onclick="signInWithGoogle()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="12" cy="12" r="1"></circle>
@@ -35,7 +35,7 @@
 
     <!-- Netflix Splash Screen -->
     <div class="splash-screen hidden" id="splash-screen">
-        <div class="splash-logo">NETFLIX</div>
+        <div class="splash-logo">STREAMFLIX</div>
     </div>
 
     <div class="profile-screen hidden" id="profile-screen">
@@ -50,7 +50,7 @@
     <div class="home-screen hidden" id="home-screen">
         
         <div class="nav" id="nav">
-            <img class="nav_logo" src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix Logo">
+            <span class="nav_logo" style="color:#e50914;font-weight:bold;font-size:28px">StreamFlix</span>
             <div class="nav_avatar_container">
                 <img class="nav_avatar" id="current-user-avatar" src="" alt="User" onclick="toggleProfileMenu()">
                 <div class="profile-dropdown hidden" id="profile-dropdown">
@@ -147,6 +147,6 @@
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
 <script src="script.js"></script>
-<script src="screenshot-protection.js"></script>
+
 </body>
 </html> 
